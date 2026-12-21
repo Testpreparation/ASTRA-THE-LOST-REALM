@@ -36,7 +36,7 @@ index.htmlをブラウザで開くか、ローカルHTTPサーバーで配信し
 
 ## GitHub Pages
 
-GitHubのSettings → PagesでDeploy from a branch、Branchをmain、Folderを/(root)に設定してください。
+GitHubのSettings → PagesでBuild and deploymentのSourceをGitHub Actionsに設定してください。mainへのpush後、Actionsから自動デプロイされます。
 
 公開URL: https://testpreparation.github.io/ASTRA-THE-LOST-REALM/
 
