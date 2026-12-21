@@ -246,3 +246,39 @@ footer{color:#8aa0b2}
 @media(orientation:portrait) and (max-width:900px){
  #rotate-notice{background:linear-gradient(145deg,#dff3ff,#fff4dc);color:#53677c}
 }
+
+
+/* Battle UI: keep the command controls along the bottom edge */
+.battle-screen{display:flex;flex-direction:column;min-height:calc(100dvh - 100px)}
+.battle-layout{display:flex;flex:1;min-height:0;flex-direction:column;gap:10px}
+.battle-field{flex:1;min-height:280px}
+.battle-side{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(300px,1.4fr) minmax(180px,.9fr);align-items:stretch;gap:10px}
+.turn-banner{align-self:stretch}
+.command-area{display:flex;flex-direction:column;justify-content:center}
+.battle-log{min-height:0;max-height:130px;overflow:auto}
+@media(orientation:landscape) and (max-height:600px){
+ .battle-screen{min-height:100dvh}
+ .battle-layout{min-height:0}
+ .battle-field{min-height:180px;padding:7px 10px}
+ .enemy-stage{min-height:85px}
+ .enemy-orb{width:78px;height:78px}
+ .battle-party{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .combatant{min-height:65px}
+ .combatant img{height:50px;width:34px}
+ .battle-side{grid-template-columns:minmax(120px,.65fr) minmax(260px,1.5fr) minmax(140px,.8fr);gap:6px}
+ .turn-banner{padding:5px 7px}
+ .command-area{padding:6px}
+ .command-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ .command-grid button{min-height:34px;padding:4px 2px;font-size:9px}
+ .acting-label{margin:0 0 4px;padding:0 0 4px}
+ .acting-label img{height:34px;width:30px}
+ .battle-log{max-height:76px;padding:5px 7px}
+ .battle-log p{font-size:8px}
+}
+@media(max-width:760px) and (orientation:landscape){
+ .battle-side{grid-template-columns: minmax(110px,.55fr) minmax(250px,1.4fr) minmax(120px,.7fr)}
+}
+@media(orientation:portrait) and (max-width:900px){
+ .battle-side{grid-template-columns:1fr}
+ .battle-field{min-height:0}
+}
