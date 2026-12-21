@@ -169,3 +169,80 @@ html,body{width:100%;min-height:100%;overscroll-behavior:none}
  .party-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
  .party-card img{height:75px}
 }
+
+
+/* ASTRA bright fantasy visual theme */
+:root{color-scheme:light;background:#eaf6ff;color:#39465b}
+body{background:linear-gradient(180deg,#dff3ff 0%,#f8fbff 45%,#fff2df 100%);color:#39465b}
+.topbar{color:#49617d;text-shadow:none}
+.topbar small{color:#7795b2}
+.brand-mark{color:#d5a94d}
+#game-shell{border:1px solid #d8e6ed;background:#eaf6ff;box-shadow:0 16px 55px #789bb333}
+.overlay{background:linear-gradient(135deg,#dff2ffdd,#fff8e8e8);backdrop-filter:blur(7px)}
+.panel{color:#4b5b6d;border:1px solid #e8d7ad;border-radius:22px;background:linear-gradient(145deg,#fffffffa,#f1f9fffa);box-shadow:0 18px 50px #7d9db333}
+.eyebrow{color:#b18b45}
+.panel h1,.title-screen h1{color:#526e91;text-shadow:0 3px 14px #a7d5ef77}
+.panel p:not(.eyebrow),.title-copy{color:#667b91}
+.primary{border:1px solid #d6b66d;background:linear-gradient(100deg,#e8c779,#fff0c8);color:#594b34;box-shadow:0 5px 15px #c9a75a33}
+.title-cast .cast-member{border:1px solid #d9e8f1;background:linear-gradient(180deg,#ffffffc9,#e8f6ffbb);box-shadow:0 5px 16px #86abc222}
+.cast-member:before{background:radial-gradient(circle,#d7efff99,transparent 70%)}
+.cast-member img{filter:drop-shadow(0 7px 8px #59738a33)}
+.cast-member b{color:#52657b}
+.cast-member small{color:#8395a8}
+.cast-member.cast-hero{border-color:#dfc47e;background:linear-gradient(180deg,#fff5d9,#e9f7ff);box-shadow:0 0 24px #d7b85b33}
+.title-bottom>span{color:#a47c32}
+.title-bottom>small{color:#8ba0b3}
+.party-card{border:1px solid #d7e5ed;background:linear-gradient(145deg,#ffffff,#eef8ff);color:#53667a;box-shadow:0 4px 12px #7e9fb018}
+.party-card.selected{border-color:#d7b96d;background:#fff8e5}
+.party-card small{color:#8294a7}
+.settings-row{color:#5e7185}
+.settings-row select{background:#fff;color:#53677c;border:1px solid #d3e2eb}
+.crystal-count{color:#b28b3f}
+.form-error{color:#c45c62!important}
+.battle-screen{color:#52677d;background:
+ radial-gradient(ellipse at 20% 12%,#ffffffdd 0%,transparent 36%),
+ radial-gradient(ellipse at 78% 26%,#d9f0ff 0%,transparent 42%),
+ linear-gradient(180deg,#dff3ff 0%,#f3faff 52%,#fff0d9 100%)}
+.battle-screen:before{background:linear-gradient(120deg,#ffffff55,transparent 42%),radial-gradient(circle at 22% 60%,#9fd6f044,transparent 34%)}
+.battle-heading{border-bottom:1px solid #9ebbd155}
+.battle-heading h2{color:#526d8a}
+.battle-meta{color:#a27d3d}
+.battle-location .eyebrow,.field-topline,.party-caption,.log-heading{color:#7893a8}
+.field-topline span:last-child,.enemy-tag{color:#ae8744}
+.battle-field{border:1px solid #c9dce8;background:linear-gradient(145deg,#ffffffb8,#eaf7ff9c);box-shadow:0 8px 24px #789bb322}
+.enemy-aura{background:radial-gradient(ellipse,#fff7d999,#bde8ff55,transparent 70%)}
+.enemy-orb{border-color:#ffffffdd;box-shadow:0 0 20px var(--enemy),0 0 65px color-mix(in srgb,var(--enemy),transparent 45%)}
+.enemy-details{color:#52677d}
+.enemy-tag{color:#ad8748}
+.enemy-details small,.enemy-health span,.enemy-element{color:#7e94a8}
+.enemy-element{color:#9c804e!important}
+.combatant{background:linear-gradient(145deg,#ffffffed,#edf7fc);border-color:#d2e2ea;box-shadow:0 4px 12px #7999ae18;color:#52677d}
+.combatant.active-turn{border-color:#d9b85f;box-shadow:0 0 0 1px #e8cc80,0 0 15px #d7b85b44;background:linear-gradient(145deg,#fff9e8,#eef8ff)}
+.combat-info small{color:#8296a8}
+.bar{background:#dbe7ed}
+.bar i{background:linear-gradient(90deg,#e66b79,#f7a49c)}
+.bar.mp i{background:linear-gradient(90deg,#65a8df,#9eddf1)}
+.turn-banner{border:1px solid #e4d19c;background:linear-gradient(100deg,#fff8e8,#eaf7ff)}
+.turn-banner small{color:#ad8747}
+.turn-banner b{color:#52677d}
+.round-chip{color:#7890a4;border-color:#c7d9e4}
+.command-area{border:1px solid #cbdde7;background:linear-gradient(145deg,#ffffffed,#edf7ff)}
+.acting-label{border-bottom:1px solid #d7e5ed}
+.acting-label small,.acting-label span{color:#8397a8}
+.command-grid button{border:1px solid #c9dce7;background:linear-gradient(145deg,#e8f5ff,#cfe8f7);color:#4d657c;box-shadow:0 3px 8px #6d94ad22}
+.command-grid button[data-act="ult"]{background:linear-gradient(110deg,#f9e6b6,#e7d8f4);border-color:#ddc27c;color:#66543b}
+.command-grid button[data-act="item"]{background:linear-gradient(110deg,#d8f0ed,#c9e6e9);color:#4e7275}
+.command-hint{color:#8296a8}
+.battle-log{border:1px solid #d0e0e9;background:#ffffffc9}
+.battle-log p{color:#8b9eae}
+.battle-log p.latest{color:#6e613f}
+.result-card{border:1px solid #e5d29c;background:linear-gradient(145deg,#ffffff,#eff8ff);color:#53677c;box-shadow:0 18px 55px #789bb344}
+.result-card p:not(.eyebrow){color:#71869a}
+.battle-result{background:#eaf5f5cc;backdrop-filter:blur(6px)}
+#rotate-notice{background:linear-gradient(145deg,#dff3ff,#fff4dc);color:#53677c}
+.rotate-symbol{color:#c5a04e;text-shadow:0 0 20px #e6d49c}
+.rotate-card small{color:#8297a9}
+footer{color:#8aa0b2}
+@media(orientation:portrait) and (max-width:900px){
+ #rotate-notice{background:linear-gradient(145deg,#dff3ff,#fff4dc);color:#53677c}
+}
