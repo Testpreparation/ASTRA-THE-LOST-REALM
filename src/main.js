@@ -1,86 +1,27 @@
 (() => {
-  const W=960,H=540, SAVE_KEY="astra_save_v1";
-  const companions=[
-    {id:"alicia",name:"アリシア",title:"光の騎士",role:"タンク",color:0xf2d88b,desc:"仲間を守る防御役"},
-    {id:"lilia",name:"リリア",title:"炎の魔法使い",role:"魔法攻撃",color:0xf08a55,desc:"遠距離から炎魔法"},
-    {id:"philia",name:"フィリア",title:"水と光の聖女",role:"回復",color:0x8ed9ed,desc:"パーティのHPを回復"},
-    {id:"serena",name:"セレナ",title:"風の弓使い",role:"遠距離攻撃",color:0x9bd6a6,desc:"風の矢で敵を攻撃"}
-  ];
-  const saved=(()=>{try{return JSON.parse(localStorage.getItem(SAVE_KEY)||"{}")}catch{return {}}})();
-  const state={party:Array.isArray(saved.party)?saved.party:["alicia","lilia","philia"],difficulty:saved.difficulty||"normal",crystals:saved.crystals||0,cleared:!!saved.forestCleared};
-  const save=()=>localStorage.setItem(SAVE_KEY,JSON.stringify({...state}));
-  const overlay=document.getElementById("overlay"),panel=document.querySelector(".panel");
-  const showParty=()=>{
-    panel.innerHTML='<p class="eyebrow">THE STAR HEIR\'S COMPANIONS</p><h1 class="menu-title">仲間を編成</h1><p>主人公と一緒に冒険する仲間を最大3人選択できます。</p><div class="party-grid">'+companions.map(c=>'<label class="party-card"><input type="checkbox" value="'+c.id+'" '+(state.party.includes(c.id)?"checked":"")+'><span class="orb" style="--orb:#'+c.color.toString(16).padStart(6,"0")+'"></span><span class="party-name">'+c.name+'</span><small>'+c.title+' ・ '+c.role+'</small><small>'+c.desc+'</small></label>').join("")+'</div><div class="settings-row"><label>難易度 <select id="difficulty"><option value="easy">EASY</option><option value="normal">NORMAL</option><option value="hard">HARD</option></select></label><span class="crystal-count">✦ '+state.crystals+' 星晶石</span></div><p id="party-error" class="form-error"></p><button id="begin-adventure" class="primary">この編成で冒険する</button>';
-    panel.querySelector("#difficulty").value=state.difficulty;
-    panel.querySelector("#begin-adventure").addEventListener("click",()=>{
-      const selected=[...panel.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
-      if(selected.length>3){panel.querySelector("#party-error").textContent="仲間は3人まで編成できます。";return}
-      state.party=selected;state.difficulty=panel.querySelector("#difficulty").value;save();
-      overlay.classList.add("hidden");game.scene.start("AstraScene",{party:state.party,difficulty:state.difficulty});
-    });
-  };
-  document.getElementById("start-button").addEventListener("click",showParty);
-  class AstraScene extends Phaser.Scene{
-    constructor(){super("AstraScene")}
-    init(data){this.partyIds=data.party||state.party;this.difficulty=data.difficulty||state.difficulty}
-    create(){
-      this.physics.world.setBounds(0,0,W,H);this.cameras.main.setBounds(0,0,W,H);this.makeTextures();
-      this.add.image(W/2,H/2,"sky").setScrollFactor(0);
-      this.add.rectangle(110,365,190,270,0x172c43,.45);this.add.rectangle(835,350,230,300,0x172c43,.42);
-      for(let i=0;i<9;i++){this.add.rectangle(80+i*105,420-(i%3)*18,8,90,0x315c50,.55);this.add.circle(80+i*105,365-(i%3)*18,30,0x356b59,.55)}
-      this.add.text(28,18,"ASTRA  /  忘れられた森",{fontFamily:"serif",fontSize:"19px",color:"#f5e9c9",stroke:"#17264a",strokeThickness:4});
-      this.add.text(30,47,"星の継承者と仲間たち",{fontSize:"13px",color:"#c8d9ff"});
-      this.ground=this.add.rectangle(W/2,500,W,80,0x233d45).setStrokeStyle(2,0x8ebc9d);this.physics.add.existing(this.ground,true);
-      for(let i=0;i<26;i++)this.add.circle(i*42,465+(i%3)*8,3,0x9ac7a7,.65);
-      this.player=this.physics.add.sprite(150,420,"hero").setDepth(5).setCollideWorldBounds(true);this.player.setSize(34,76).setOffset(15,10);this.physics.add.collider(this.player,this.ground);
-      this.cursors=this.input.keyboard.createCursorKeys();this.keys=this.input.keyboard.addKeys("A,D,J,K,SPACE");
-      this.playerHp=100;this.maxHp=100;this.facing=1;this.lastAttack=0;this.skillReady=true;this.lastHurt=0;this.enemyHp=this.difficulty==="easy"?100:this.difficulty==="hard"?190:140;
-      this.enemy=this.physics.add.sprite(720,425,"slime").setDepth(4).setCollideWorldBounds(true);this.enemy.setSize(44,38);this.physics.add.collider(this.enemy,this.ground);this.enemy.setVelocityX(-32);
-      this.enemyHpText=this.add.text(650,350,"森のスライム  ♥ "+this.enemyHp,{fontSize:"15px",color:"#fff",stroke:"#17301f",strokeThickness:3});
-      this.hud=this.add.text(28,78,"",{fontSize:"16px",color:"#fff",stroke:"#17264a",strokeThickness:4});
-      this.add.text(W-24,20,"A/D・←/→ 移動   SPACE ジャンプ   J 攻撃   K 星砕き",{fontSize:"12px",color:"#e4eaff"}).setOrigin(1,0);
-      this.attackZone=this.add.rectangle(0,0,78,58,0x9bd9ff,.22).setVisible(false);this.physics.add.existing(this.attackZone);this.attackZone.body.setAllowGravity(false);this.attackZone.body.setEnable(false);
-      this.physics.add.overlap(this.attackZone,this.enemy,()=>this.hitEnemy(22));
-      this.physics.add.overlap(this.player,this.enemy,()=>this.takeDamage());
-      this.partySprites=[];
-      this.partyIds.forEach((id,i)=>{const c=companions.find(x=>x.id===id);if(!c)return;const sprite=this.add.circle(105-i*34,420,17,c.color).setStrokeStyle(3,0xffffff).setDepth(4);const label=this.add.text(sprite.x,390,c.name,{fontSize:"11px",color:"#fff",stroke:"#1a2544",strokeThickness:3}).setOrigin(.5);this.partySprites.push({data:c,sprite,label,lastAction:0})});
-      this.add.text(28,510,"DEMO 01  •  FORGOTTEN FOREST",{fontSize:"10px",color:"#a9c6b2"}).setDepth(10);
-      this.makeTouchControls();this.updateHud();
-      this.events.once("shutdown",()=>{document.getElementById("touch-controls")?.remove()});
-    }
-    makeTextures(){
-      const g=this.make.graphics({x:0,y:0,add:false});g.fillGradientStyle(0x101d49,0x1c3b71,0x6e9bc7,0x263f68,1);g.fillRect(0,0,W,H);
-      for(let i=0;i<100;i++){g.fillStyle(0xffffff,Math.random()*.55+.12);g.fillCircle(Math.random()*W,Math.random()*H,Math.random()*1.8+.3)}
-      g.generateTexture("sky",W,H);g.clear();
-      g.fillStyle(0x17264a);g.fillRoundedRect(14,38,66,76,18);g.fillStyle(0xf1f4ff);g.fillRoundedRect(20,42,54,66,15);g.fillStyle(0x9fc9ff);g.fillRoundedRect(13,88,68,43,10);g.fillStyle(0xf3d99b);g.fillTriangle(17,92,48,132,79,92);g.fillStyle(0xe8efff);g.fillCircle(47,29,24);g.fillStyle(0xc4d8f7);g.fillTriangle(25,25,29,0,49,18);g.fillTriangle(45,18,71,2,65,30);g.fillStyle(0x4973bb);g.fillCircle(39,31,3);g.fillCircle(56,31,3);g.lineStyle(3,0x21345d);g.lineBetween(39,43,55,43);g.fillStyle(0x9edfff);g.fillRoundedRect(74,49,9,92,4);g.fillStyle(0xffe5a2);g.fillTriangle(78,18,67,52,89,52);g.fillStyle(0x4d8ce5);g.fillTriangle(78,23,74,49,82,49);g.generateTexture("hero",100,150);g.clear();
-      g.fillStyle(0x397b67);g.fillEllipse(28,30,52,45);g.fillStyle(0x83d8a7);g.fillEllipse(28,24,38,32);g.fillStyle(0xffffff);g.fillCircle(19,23,7);g.fillCircle(37,23,7);g.fillStyle(0x173b36);g.fillCircle(20,24,3);g.fillCircle(36,24,3);g.fillStyle(0x214a40);g.fillEllipse(28,39,12,5);g.generateTexture("slime",56,50);g.destroy();
-    }
-    makeTouchControls(){
-      const root=document.createElement("div");root.id="touch-controls";root.innerHTML='<div class="touch-left"><button data-act="left">◀</button><button data-act="right">▶</button></div><div class="touch-right"><button data-act="jump">↑</button><button data-act="attack">剣</button><button data-act="skill">✦</button></div>';document.getElementById("game-shell").appendChild(root);
-      const hold=(btn,down,up)=>{btn.addEventListener("pointerdown",e=>{e.preventDefault();down()});["pointerup","pointercancel","pointerleave"].forEach(ev=>btn.addEventListener(ev,e=>{e.preventDefault();up()}))};
-      root.querySelectorAll("button").forEach(b=>{const a=b.dataset.act;hold(b,()=>{this.touchAction=a},()=>{if(this.touchAction===a)this.touchAction=null;if(a==="attack")this.attack();if(a==="skill")this.starSkill();if(a==="jump")this.jump()})});
-    }
-    jump(){if(this.player.body.blocked.down)this.player.setVelocityY(-440)}
-    update(){
-      if(!this.player||!this.player.active)return;
-      const left=this.cursors.left.isDown||this.keys.A.isDown||this.touchAction==="left",right=this.cursors.right.isDown||this.keys.D.isDown||this.touchAction==="right";
-      if(left){this.player.setVelocityX(-210);this.facing=-1}else if(right){this.player.setVelocityX(210);this.facing=1}else this.player.setVelocityX(0);
-      if((Phaser.Input.Keyboard.JustDown(this.cursors.up)||Phaser.Input.Keyboard.JustDown(this.keys.SPACE)||this.touchAction==="jump")&&this.player.body.blocked.down)this.jump();
-      if(Phaser.Input.Keyboard.JustDown(this.keys.J))this.attack();if(Phaser.Input.Keyboard.JustDown(this.keys.K))this.starSkill();
-      this.attackZone.setPosition(this.player.x+this.facing*56,this.player.y+5);
-      this.partySprites.forEach((p,i)=>{const tx=this.player.x-45-(i%2)*28,ty=this.player.y+8+(i%2)*18;p.sprite.x=Phaser.Math.Linear(p.sprite.x,tx,.12);p.sprite.y=Phaser.Math.Linear(p.sprite.y,ty,.12);p.label.setPosition(p.sprite.x,p.sprite.y-27);
-        if(this.enemy&&this.enemy.active&&Math.abs(this.enemy.x-p.sprite.x)<310&&this.time.now-p.lastAction>2100){p.lastAction=this.time.now;const fx=this.add.circle(this.enemy.x,this.enemy.y-12,10,p.data.color,.8).setDepth(9);this.tweens.add({targets:fx,x:p.sprite.x,y:p.sprite.y-30,scale:.3,alpha:0,duration:280,onComplete:()=>fx.destroy()});this.hitEnemy(p.data.id==="alicia"?8:p.data.id==="philia"?5:16)}
-      });
-      if(this.enemy&&this.enemy.active){if(this.enemy.x<620)this.enemy.setVelocityX(35);if(this.enemy.x>790)this.enemy.setVelocityX(-35);this.enemyHpText.setPosition(this.enemy.x-70,this.enemy.y-62)}
-    }
-    takeDamage(){if(this.time.now<this.lastHurt+950)return;this.lastHurt=this.time.now;const reduction=this.partyIds.includes("alicia") ? 0.65 : 1;this.playerHp=Math.max(0,this.playerHp-Math.round((this.difficulty==="hard"?16:this.difficulty==="easy"?7:10)*reduction));this.updateHud();if(this.playerHp<=0)this.showResult(false)}
-    attack(){if(this.time.now<this.lastAttack+330)return;this.lastAttack=this.time.now;this.attackZone.body.setEnable(true);this.attackZone.setVisible(true);this.time.delayedCall(120,()=>{this.attackZone.body.setEnable(false);this.attackZone.setVisible(false)});this.player.setTint(0xd7efff);this.time.delayedCall(100,()=>this.player.clearTint())}
-    starSkill(){if(!this.skillReady)return;this.skillReady=false;const beam=this.add.circle(this.player.x+this.facing*105,this.player.y,48,0x9ce7ff,.6).setDepth(8);this.tweens.add({targets:beam,scale:2.4,alpha:0,duration:380,onComplete:()=>beam.destroy()});if(this.enemy&&this.enemy.active&&Math.abs(this.enemy.x-this.player.x)<300)this.hitEnemy(38);this.time.delayedCall(2200,()=>this.skillReady=true)}
-    hitEnemy(damage){if(!this.enemy||!this.enemy.active||this.time.now<(this.enemyLastHit||0)+180)return;this.enemyLastHit=this.time.now;this.enemyHp=Math.max(0,this.enemyHp-damage);this.enemy.setTint(0xffffff);this.time.delayedCall(100,()=>{if(this.enemy&&this.enemy.active)this.enemy.clearTint()});this.enemyHpText.setText("森のスライム  ♥ "+this.enemyHp);if(this.enemyHp<=0){this.enemy.destroy();this.enemyHpText.setText("討伐成功！");state.crystals+=20;state.cleared=true;save();this.showResult(true)}}
-    showResult(win){const box=document.createElement("div");box.className="battle-result";box.innerHTML='<div class="result-card"><p class="eyebrow">'+(win?"DUNGEON CLEAR":"RETREAT")+'</p><h2>'+(win?"森のスライムを討伐！":"力尽きてしまった…")+'</h2><p>'+(win?"星晶石 +20 を獲得しました。":"編成や難易度を見直して再挑戦しよう。")+'</p><button class="primary" id="return-hub">拠点に戻る</button></div>';document.getElementById("game-shell").appendChild(box);box.querySelector("button").addEventListener("click",()=>{box.remove();overlay.classList.remove("hidden");showParty()});this.scene.pause()}
-    updateHud(){if(this.hud)this.hud.setText("HP  "+ "♥".repeat(Math.ceil(this.playerHp/20))+"♡".repeat(5-Math.ceil(this.playerHp/20))+"   仲間 "+this.partyIds.length+"/3   ✦ "+state.crystals)}
-  }
-  const config={type:Phaser.AUTO,parent:"game",width:W,height:H,backgroundColor:"#101d49",physics:{default:"arcade",arcade:{gravity:{y:1000},debug:false}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[AstraScene]};
-  const game=new Phaser.Game(config);
+"use strict";
+const SAVE="astra_save_v2", $=s=>document.querySelector(s);
+const chars=[
+{id:"hero",name:"星の継承者",title:"星剣を継ぐ者",element:"星",role:"バランス",hp:150,mp:60,atk:32,def:18,spd:24,color:"#83bfff",hair:"#e8f1ff",eyes:"#5a9be8",skill:"スターブレイク",cost:18,power:2,ult:"アストラルエンド"},
+{id:"alicia",name:"アリシア",title:"光の騎士",element:"光",role:"タンク",hp:190,mp:35,atk:25,def:30,spd:15,color:"#e8cf87",hair:"#f2dba0",eyes:"#70a7db",skill:"シールドバッシュ",cost:10,power:1.35,ult:"ホーリージャッジメント"},
+{id:"lilia",name:"リリア",title:"炎の魔法使い",element:"炎",role:"魔法攻撃",hp:105,mp:85,atk:36,def:11,spd:21,color:"#f28a62",hair:"#e96e55",eyes:"#e9a05d",skill:"フレイムボルト",cost:14,power:1.9,ult:"メテオフェスティバル"},
+{id:"philia",name:"フィリア",title:"水と光の聖女",element:"水・光",role:"回復",hp:135,mp:90,atk:18,def:17,spd:19,color:"#91d9ec",hair:"#b8e8f0",eyes:"#66b9d8",skill:"アクアヒール",cost:16,power:0,ult:"セレスティアルブレス"},
+{id:"serena",name:"セレナ",title:"風の弓使い",element:"風",role:"遠距離",hp:120,mp:55,atk:30,def:14,spd:29,color:"#a4dca8",hair:"#7dba8a",eyes:"#68b68d",skill:"ウィンドアロー",cost:12,power:1.65,ult:"テンペストレイン"}
+];
+const foes=[{name:"森のスライム",title:"忘れられた森の魔物",hp:180,atk:17,def:7,spd:10,element:"水",weak:"雷",color:"#7ed6a6",exp:35,crystal:20},{name:"迷い森のウルフ",title:"森を駆ける魔獣",hp:235,atk:22,def:10,spd:25,element:"風",weak:"炎",color:"#a7b9d5",exp:55,crystal:28},{name:"森の守護者",title:"忘れられた森のボス",hp:620,atk:31,def:18,spd:14,element:"土",weak:"風",color:"#b6a77a",exp:150,crystal:100}];
+let old={};try{old=JSON.parse(localStorage.getItem(SAVE)||"{}")}catch{}
+const s={party:old.party||["alicia","lilia","philia"],difficulty:old.difficulty||"normal",crystals:old.crystals||0,level:old.level||1,exp:old.exp||0,potion:old.potion??3,cleared:!!old.cleared};
+const save=()=>localStorage.setItem(SAVE,JSON.stringify(s)), shell=$("#game-shell"),overlay=$("#overlay"),panel=$(".panel");
+function portrait(c){return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 180"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="'+c.color+'"/><stop offset="1" stop-color="#263b66"/></linearGradient></defs><ellipse cx="75" cy="169" rx="43" ry="7" fill="#071329" opacity=".5"/><path d="M36 91L22 165H128L114 91Z" fill="url(#a)" stroke="#f5e8c9" stroke-width="3"/><path d="M55 91L75 127 95 91 105 165H45Z" fill="#f8f2e8"/><path d="M50 72Q43 29 76 28Q111 31 104 79L99 108H51Z" fill="'+c.hair+'"/><ellipse cx="75" cy="72" rx="27" ry="33" fill="#ffe0ca"/><path d="M48 69Q42 26 77 22Q112 23 108 68Q89 46 76 47Q64 60 48 69Z" fill="'+c.hair+'"/><path d="M48 47Q34 73 43 103L30 86Q28 39 59 29M91 31Q121 43 110 94L101 104 101 61Z" fill="'+c.hair+'"/><ellipse cx="65" cy="73" rx="4" ry="6" fill="'+c.eyes+'"/><ellipse cx="85" cy="73" rx="4" ry="6" fill="'+c.eyes+'"/><path d="M68 89Q75 95 82 89" fill="none" stroke="#bd7778" stroke-width="2"/><path d="M52 110L25 145 38 155 64 126M98 110L125 145 112 155 86 126" fill="'+c.color+'" stroke="#f5e8c9" stroke-width="3"/><path d="M66 164L62 179H75L78 164M83 164L87 179H100L94 164" fill="#27395e"/><path d="M120 62L140 13" stroke="#eaf3ff" stroke-width="4"/><path d="M134 15L140 3 147 15 140 25Z" fill="#ffe6a0"/><circle cx="75" cy="116" r="7" fill="#fff1b8" stroke="'+c.color+'" stroke-width="3"/></svg>')}
+function title(){overlay.classList.remove("hidden");panel.innerHTML='<p class="eyebrow">A JOURNEY BEYOND THE STARS</p><h1>ASTRA</h1><p>失われた星の記憶を巡る、はじまりの物語。</p><div class="hero-preview"><img src="'+portrait(chars[0])+'"><div><b>星の継承者</b><small>男性主人公 / 星属性 / 星剣</small><small>Lv.'+s.level+'　✦ '+s.crystals+'</small></div></div><button id="start" class="primary">冒険を始める</button>';$("#start").onclick=party}
+function party(){panel.innerHTML='<p class="eyebrow">FORM YOUR PARTY</p><h1 class="menu-title">仲間を編成</h1><p>主人公に加えて仲間を3人まで選択できます。</p><div class="party-grid">'+chars.slice(1).map(c=>'<label class="party-card '+(s.party.includes(c.id)?"selected":"")+'"><input type="checkbox" value="'+c.id+'" '+(s.party.includes(c.id)?"checked":"")+'><img src="'+portrait(c)+'"><b>'+c.name+'</b><small>'+c.title+'・'+c.role+'</small></label>').join("")+'</div><div class="settings-row"><label>難易度 <select id="difficulty"><option value="easy">EASY</option><option value="normal">NORMAL</option><option value="hard">HARD</option></select></label><span class="crystal-count">✦ '+s.crystals+' 星晶石</span></div><p id="err" class="form-error"></p><button id="begin" class="primary">この編成で冒険する</button>';$("#difficulty").value=s.difficulty;panel.querySelectorAll("input").forEach(i=>i.onchange=()=>{let a=[...panel.querySelectorAll("input:checked")];if(a.length>3){i.checked=false;$("#err").textContent="仲間は3人までです";return}i.closest("label").classList.toggle("selected",i.checked)});$("#begin").onclick=()=>{s.party=[...panel.querySelectorAll("input:checked")].map(x=>x.value);s.difficulty=$("#difficulty").value;save();startFight(0)}}
+let b=null;
+function startFight(n){let f={...foes[n],max:foes[n].hp};let team=[chars[0],...s.party.map(id=>chars.find(c=>c.id===id)).filter(Boolean)].map(c=>({...c,hpNow:c.hp,mpNow:c.mp,guard:false,ult:0,alive:true}));b={f,team,round:1,order:[],idx:0,logs:[""+f.name+"が現れた！"],ended:false};b.order=team.slice().sort((x,y)=>y.spd-x.spd);overlay.classList.add("hidden");battleView()}
+function log(t){b.logs.unshift(t);b.logs=b.logs.slice(0,4)}
+function battleView(){let f=b.f;let cards=b.team.map(c=>'<div class="combatant '+(!c.alive?"fallen":"")+(b.order[b.idx]===c?" active-turn":"")+'"><img src="'+portrait(c)+'"><div class="combat-info"><b>'+c.name+'</b><small>Lv.'+s.level+'　'+c.element+'</small><div class="bar"><i style="width:'+Math.max(0,c.hpNow/c.hp*100)+'%"></i></div><small>HP '+c.hpNow+'/'+c.hp+'</small><div class="bar mp"><i style="width:'+c.mpNow/c.mp*100+'%"></i></div><small>MP '+c.mpNow+'/'+c.mp+'</small></div></div>').join("");shell.innerHTML='<div class="battle-screen"><header class="battle-heading"><div><span class="eyebrow">FORGOTTEN FOREST</span><h2>ターン制バトル</h2></div><div class="battle-meta">ROUND '+b.round+'<br>✦ '+s.crystals+'</div></header><div class="arena"><div class="enemy-art" style="--enemy:'+f.color+'"><div class="enemy-orb"></div><b>'+f.name+'</b><small>'+f.title+'</small><div class="bar enemy-bar"><i style="width:'+Math.max(0,f.hp/f.max*100)+'%"></i></div><small>HP '+Math.max(0,f.hp)+' / '+f.max+'</small><span class="enemy-element">'+f.element+'属性　弱点：'+f.weak+'</span></div><div class="battle-party">'+cards+'</div></div><div class="battle-bottom"><div class="battle-log">'+b.logs.map(x=>'<p>'+x+'</p>').join("")+'</div><div class="command-area">'+commands()+'</div></div></div>';document.querySelectorAll("[data-act]").forEach(x=>x.onclick=()=>act(x.dataset.act))}
+function commands(){let c=b.order[b.idx];if(!c)return '<p>敵の行動中…</p>';return '<div class="acting-label"><img src="'+portrait(c)+'"><div><small>行動するキャラクター</small><b>'+c.name+'</b><span>HP '+c.hpNow+'　MP '+c.mpNow+'</span></div></div><div class="command-grid"><button data-act="attack">⚔ 攻撃</button><button data-act="skill">✦ スキル</button><button data-act="guard">🛡 防御</button><button data-act="ult" '+(c.ult<100?"disabled":"")+'>★ 必殺技 '+c.ult+'%</button><button data-act="item">♥ 回復薬 '+s.potion+'</button></div><p class="command-hint">素早さ順に行動し、味方全員の後に敵が攻撃します。</p>'}
+function act(a){let c=b.order[b.idx],f=b.f;if(!c||b.ended)return;if(a==="attack"){let d=Math.max(1,Math.round(c.atk*(1-f.def/100)));f.hp=Math.max(0,f.hp-d);c.ult=Math.min(100,c.ult+30);log(c.name+"の攻撃！ "+d+"ダメージ！")}else if(a==="skill"){if(c.mpNow<c.cost){log("MPが足りない！");battleView();return}c.mpNow-=c.cost;if(c.id==="philia"){let t=b.team.filter(x=>x.alive).sort((x,y)=>x.hpNow/x.hp-y.hpNow/y.hp)[0];t.hpNow=Math.min(t.hp,t.hpNow+55);log("アクアヒール！ "+t.name+"のHPを回復！")}else{let d=Math.round(c.atk*c.power*(f.weak===c.element?1.5:1));f.hp=Math.max(0,f.hp-d);log(c.name+"の"+c.skill+"！ "+d+"ダメージ！")}c.ult=Math.min(100,c.ult+20)}else if(a==="guard"){c.guard=true;c.ult=Math.min(100,c.ult+15);log(c.name+"は防御態勢をとった。")}else if(a==="ult"){if(c.ult<100)return;c.ult=0;if(c.id==="philia"){b.team.filter(x=>x.alive).forEach(x=>x.hpNow=Math.min(x.hp,x.hpNow+80));log(c.ult+"！味方全員を大回復！")}else{let d=Math.round(c.atk*3.4);f.hp=Math.max(0,f.hp-d);log(c.name+"の"+c.ult+"！ "+d+"ダメージ！")}}else if(a==="item"){if(!s.potion){log("回復薬がない！");battleView();return}s.potion--;let t=b.team.filter(x=>x.alive).sort((x,y)=>x.hpNow/x.hp-y.hpNow/y.hp)[0];t.hpNow=Math.min(t.hp,t.hpNow+70);log("回復薬で"+t.name+"を回復！")}if(f.hp<=0){battleView();return finish(true)}b.idx++;if(b.idx>=b.order.length){enemyTurn();return}battleView()}
+function enemyTurn(){let target=b.team.filter(c=>c.alive&&c.hpNow>0).sort((x,y)=>x.def-y.def)[0];if(!target)return finish(false);let factor=s.difficulty==="easy"?.75:s.difficulty==="hard"?1.25:1;let d=Math.max(1,Math.round(b.f.atk*factor*100/(100+target.def*2)*(target.guard?.45:1)));target.hpNow=Math.max(0,target.hpNow-d);target.guard=false;log(b.f.name+"の攻撃！ "+target.name+"に"+d+"ダメージ！");if(!target.hpNow){target.alive=false;log(target.name+"は倒れた…")}if(!b.team.some(c=>c.alive&&c.hpNow>0))return finish(false);b.round++;b.order=b.team.filter(c=>c.alive&&c.hpNow>0).sort((x,y)=>y.spd-x.spd);b.idx=0;b.team.forEach(c=>c.guard=false);log("第"+b.round+"ターン！");battleView()}
+function finish(win){if(b.ended)return;b.ended=true;if(win){s.crystals+=b.f.crystal;s.exp+=b.f.exp;s.cleared=true;s.potion++;while(s.exp>=s.level*100){s.exp-=s.level*100;s.level++}save()}let box=document.createElement("div");box.className="battle-result";box.innerHTML='<div class="result-card"><p class="eyebrow">'+(win?"VICTORY":"DEFEAT")+'</p><h2>'+(win?"勝利！":"敗北…")+'</h2><p>'+(win?b.f.name+'を倒した！<br>経験値 +'+b.f.exp+'　星晶石 +'+b.f.crystal+'<br>回復薬を1個獲得':'パーティが全滅した。編成を見直そう。')+'</p><button id="result-button" class="primary">'+(win?"拠点に戻る":"再挑戦する")+'</button></div>';shell.appendChild(box);$("#result-button").onclick=()=>{box.remove();shell.innerHTML='<div id="game"></div>';title()}}
+title();
 })();
