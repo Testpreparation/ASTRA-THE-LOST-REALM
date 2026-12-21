@@ -282,3 +282,124 @@ footer{color:#8aa0b2}
  .battle-side{grid-template-columns:1fr}
  .battle-field{min-height:0}
 }
+
+
+/* ASTRA rebuilt hub: bright celestial fantasy interface */
+:root{color-scheme:light}
+body{font-family:"Yu Gothic", "Hiragino Kaku Gothic ProN",system-ui,sans-serif;background:linear-gradient(135deg,#d9f0ff,#f8fbff 55%,#fff0d8);color:#40566e}
+#app{width:min(1500px,100%);padding:0 14px 12px}
+#game-shell{min-height:calc(100dvh - 100px);border:1px solid #d4e5ef;border-radius:22px;background:#edf8ff;overflow:hidden}
+.hub-screen{position:relative;min-height:calc(100dvh - 100px);padding:0 0 84px;background:linear-gradient(180deg,#e4f5ff,#f8fbff 72%,#fff2df)}
+.home-scene{position:relative;min-height:calc(100dvh - 185px);overflow:hidden;padding:clamp(16px,3vw,36px);background:radial-gradient(ellipse at 78% 30%,#fff9df 0,transparent 25%),linear-gradient(160deg,#a9dafa 0%,#e6f6ff 48%,#fff2df 100%)}
+.scene-sky{position:absolute;inset:0;opacity:.65;pointer-events:none;background:radial-gradient(ellipse at 18% 18%,#fff 0 3%,transparent 3.5%),radial-gradient(ellipse at 88% 12%,#fff 0 2%,transparent 2.5%),radial-gradient(ellipse at 65% 55%,#fff 0 1.5%,transparent 2%),linear-gradient(180deg,transparent 65%,#ffffff66)}
+.home-top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.home-top small,.screen-heading small{font-size:10px;letter-spacing:.24em;color:#a27e42;font-weight:700}
+.home-top h1{font-family:Georgia,serif;font-size:clamp(32px,5vw,56px);letter-spacing:.2em;color:#54789a;margin:3px 0;text-shadow:0 3px 14px #fff}
+.home-top span{font-size:12px;color:#6e879d}
+.wallet{display:flex;gap:9px;flex-wrap:wrap}
+.wallet span{padding:9px 13px;border:1px solid #e3d3a7;border-radius:99px;background:#ffffffc9;color:#99773e;font-weight:700;font-size:12px;box-shadow:0 4px 14px #769db022}
+.home-hero{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;min-height:clamp(270px,45vh,440px);max-width:1000px;margin:0 auto}
+.hero-glow{position:absolute;width:min(48vw,470px);height:min(48vw,470px);right:12%;top:2%;border-radius:50%;background:radial-gradient(circle,#fff9d9dd 0,#d5f0ff99 42%,transparent 70%);filter:blur(5px)}
+.home-portrait{position:absolute;right:8%;bottom:0;height:clamp(260px,46vh,430px);width:min(47%,450px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 15px 16px #617f9944);animation:hero-breathe 4s ease-in-out infinite}
+@keyframes hero-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.hero-copy{position:relative;z-index:2;max-width:48%;padding:20px 0}
+.hero-copy small{font-size:10px;letter-spacing:.22em;color:#b18a48}
+.hero-copy h2{font-size:clamp(25px,4vw,46px);color:#496b8d;margin:10px 0}
+.hero-copy p{color:#6d8499;font-size:13px;line-height:1.8}
+.soft-button,.mini-button{border:1px solid #d9c17e;border-radius:99px;background:#ffffffc9;color:#7e6941;padding:9px 15px;font-weight:700;cursor:pointer}
+.home-lower{position:relative;z-index:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:1100px;margin:0 auto}
+.home-card{display:flex;flex-direction:column;gap:7px;padding:15px 17px;border:1px solid #d7e6ee;border-radius:16px;background:#ffffffd9;box-shadow:0 7px 22px #7799b01c;backdrop-filter:blur(8px)}
+.home-card small{font-size:9px;letter-spacing:.17em;color:#a48550}
+.home-card b{font-size:17px;color:#506b86}
+.home-card span{font-size:11px;color:#8194a5}
+.exp-track{height:6px;border-radius:8px;background:#e6edf1;overflow:hidden}
+.exp-track i{display:block;height:100%;background:linear-gradient(90deg,#7eb9df,#e7c77d)}
+.mini-button{align-self:flex-start;padding:6px 12px;font-size:10px}
+.astra-nav{position:absolute;z-index:10;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:9px max(12px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));border-top:1px solid #d9e7ed;background:#ffffffed;backdrop-filter:blur(12px);box-shadow:0 -5px 22px #7697ac1c}
+.astra-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border:0;border-radius:12px;background:transparent;color:#8b9eae;cursor:pointer}
+.astra-nav button span{font-size:21px;line-height:1;color:#86a8c0}
+.astra-nav button small{font-size:10px}
+.astra-nav button.current{background:linear-gradient(180deg,#fff7e4,#eaf6ff);color:#9b7b43}
+.astra-nav button.current span{color:#c49b4e}
+.sub-screen{min-height:calc(100dvh - 185px);padding:clamp(20px,4vw,42px);background:radial-gradient(ellipse at 85% 10%,#fff4d9 0,transparent 30%),linear-gradient(145deg,#e6f6ff,#fbfdff 65%,#fff2df)}
+.screen-heading{margin-bottom:22px}
+.screen-heading h1{font-size:clamp(28px,4vw,42px);margin:5px 0;color:#526f8c}
+.screen-heading p{color:#7e92a5;font-size:13px}
+.area-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.area-card{min-height:260px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:9px;padding:20px;border:1px solid #cbdfe9;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#ffffff44,#ffffffed),linear-gradient(145deg,#8ec8b1,#d7eddd 55%,#f8e9c7);box-shadow:0 8px 24px #799bb01b}
+.area-card.forest{background:linear-gradient(180deg,#ffffff22,#ffffffed),linear-gradient(145deg,#76b69b,#d9efdf 60%,#e8f1d0)}
+.area-card.locked{background:linear-gradient(145deg,#e7edf1,#f9fbfc);opacity:.75}
+.area-card>span{font-size:9px;letter-spacing:.2em;color:#a17f45}
+.area-card h2{margin:0;color:#506d82}
+.area-card p,.area-card b{font-size:12px;color:#7d91a1;line-height:1.6}
+.area-card .primary{margin-top:8px}
+.character-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.character-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;padding:12px 8px;border:1px solid #d5e5ec;border-radius:16px;background:linear-gradient(180deg,#fff,#eef8ff);box-shadow:0 6px 18px #789bb01b}
+.character-art{width:100%;height:150px;display:grid;place-items:end center;border-radius:12px;background:radial-gradient(circle at 50% 30%,#fff8df,#dff2fc 70%)}
+.character-art img{height:100%;max-width:100%;object-fit:contain}
+.character-card div:last-child{display:flex;flex-direction:column;gap:4px}
+.character-card small{font-size:9px;color:#b18a4b}
+.character-card b{font-size:13px;color:#526d87}
+.character-card span{font-size:10px;color:#8195a6}
+.summon-banner{display:flex;align-items:center;gap:25px;min-height:230px;padding:clamp(20px,4vw,42px);border:1px solid #e4d4a9;border-radius:22px;background:radial-gradient(circle at 18% 50%,#fff 0,#fff8df 15%,transparent 36%),linear-gradient(120deg,#d9f0ff,#fdfcff 60%,#f9edda);box-shadow:0 12px 32px #779bb022}
+.summon-rune{width:120px;height:120px;flex:none;display:grid;place-items:center;border:2px solid #d8bb70;border-radius:50%;font-size:62px;color:#d2ad5e;box-shadow:0 0 0 12px #ffffff88,0 0 45px #e8d08a88}
+.summon-banner small{font-size:9px;letter-spacing:.2em;color:#ae8849}
+.summon-banner h2{font-size:clamp(22px,3vw,34px);color:#536f8b;margin:7px 0}
+.summon-banner p,.summon-banner span,.summon-info p,.summon-info small{font-size:12px;color:#8094a5;line-height:1.7}
+.summon-info{margin-top:14px;padding:18px;border:1px solid #d6e5ed;border-radius:15px;background:#ffffffc9}
+.summon-info b{color:#a48243}
+.equipment-layout{display:flex;align-items:center;gap:24px;padding:25px;border:1px solid #d6e5ed;border-radius:18px;background:#ffffffd9}
+.equipment-emblem{width:120px;height:120px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#fff5d8,#dff3ff);font-size:58px;color:#c6a257}
+.equipment-layout h2{color:#536f8a}
+.equipment-layout p,.equipment-layout span{font-size:12px;color:#8094a5}
+.muted{color:#a1acb6!important}
+.codex-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.codex-grid article{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid #d5e5ed;border-radius:15px;background:linear-gradient(145deg,#fff,#edf8ff)}
+.codex-grid b{color:#536f89}
+.codex-grid span{font-size:11px;color:#8799a8}
+@media(max-width:760px){
+ #app{padding:0}
+ #game-shell{min-height:100dvh;border:0;border-radius:0}
+ .hub-screen{min-height:100dvh;padding-bottom:78px}
+ .home-scene{min-height:calc(100dvh - 78px);padding:16px 13px 14px}
+ .home-top h1{font-size:36px}
+ .home-top>div:first-child>span{font-size:10px}
+ .wallet{gap:5px}
+ .wallet span{padding:7px 9px;font-size:10px}
+ .home-hero{min-height:clamp(240px,43vh,360px)}
+ .hero-copy{max-width:55%;padding-top:25px}
+ .hero-copy h2{font-size:25px}
+ .hero-copy p{font-size:11px}
+ .home-portrait{right:-3%;height:clamp(250px,43vh,360px);width:58%}
+ .hero-glow{right:0;width:75vw;height:75vw}
+ .home-lower{grid-template-columns:1fr 1fr;gap:7px}
+ .home-card{padding:10px;gap:5px}
+ .home-card:last-child{grid-column:1/-1}
+ .home-card b{font-size:14px}
+ .home-card span{font-size:10px}
+ .astra-nav{padding-top:6px;gap:2px}
+ .astra-nav button{min-height:55px}
+ .astra-nav button span{font-size:19px}
+ .astra-nav button small{font-size:9px}
+ .sub-screen{min-height:calc(100dvh - 78px);padding:20px 13px}
+ .area-grid{grid-template-columns:1fr}
+ .area-card{min-height:190px}
+ .character-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .character-art{height:125px}
+ .summon-banner{gap:15px;padding:18px;min-height:180px}
+ .summon-rune{width:76px;height:76px;font-size:38px}
+ .equipment-layout{padding:16px;gap:14px}
+ .equipment-emblem{width:78px;height:78px;font-size:38px}
+ .codex-grid{grid-template-columns:1fr}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .hub-screen{min-height:100dvh}
+ .home-scene{min-height:calc(100dvh - 76px);padding:12px 22px}
+ .home-hero{min-height:calc(100dvh - 220px)}
+ .home-portrait{height:calc(100dvh - 205px)}
+ .home-lower{max-width:100%;gap:8px}
+ .home-card{padding:8px 12px}
+ .home-card small{font-size:8px}
+ .astra-nav{padding-top:4px;padding-bottom:4px}
+ .astra-nav button{min-height:48px}
+}
